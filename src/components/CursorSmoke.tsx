@@ -11,7 +11,10 @@ export default function CursorSmoke({ enabled }: { enabled:boolean }) {
     const sprite=document.createElement('canvas'); sprite.width=sprite.height=96;
     const s=sprite.getContext('2d')!;
     const grad=s.createRadialGradient(48,48,0,48,48,48);
-    grad.addColorStop(0,'rgba(192,255,112,.16)'); grad.addColorStop(.35,'rgba(129,215,100,.09)'); grad.addColorStop(1,'rgba(88,160,103,0)');
+    grad.addColorStop(0,'rgba(210,255,145,.27)');
+    grad.addColorStop(.35,'rgba(161,235,119,.15)');
+    grad.addColorStop(.68,'rgba(100,195,108,.035)');
+    grad.addColorStop(1,'rgba(88,160,103,0)');
     s.fillStyle=grad; s.fillRect(0,0,96,96);
     let frame=0, w=0, h=0, last=0, x=-1000, y=-1000;
     let particles:{x:number;y:number;age:number;vx:number;vy:number}[]=[];
@@ -22,7 +25,7 @@ export default function CursorSmoke({ enabled }: { enabled:boolean }) {
       for(const p of particles) {
         p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx+=Math.sin(p.y*.025)*.02;
         const size=34+p.age*1.15;
-        ctx.globalAlpha=Math.max(0,(1-p.age/44)*.72);
+        ctx.globalAlpha=Math.max(0,(1-p.age/44)*.82);
         ctx.drawImage(sprite,p.x-size/2,p.y-size/2,size,size);
       }
       particles=particles.filter(p=>p.age<44);
