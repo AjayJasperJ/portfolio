@@ -1,93 +1,111 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUpRight, Check, Code2, Download, Github, Layers3, Mail, Menu, Moon, Sun, Smartphone, WifiOff, X } from 'lucide-react';
+import { ArrowDown, ArrowDownRight, ArrowUp, ArrowUpRight, Code2, Download, Github, Layers3, Mail, Menu, Smartphone, WifiOff, X, MapPin, Linkedin, Copy, Check } from 'lucide-react';
+import MotionField from './components/MotionField';
+import CursorSmoke from './components/CursorSmoke';
+import ProjectGallery from './components/ProjectGallery';
+import { email, github, linkedin, resume, projects } from './data';
 import './portfolio.css';
-import AmbientMusic from './components/AmbientMusic';
 
-const github = 'https://github.com/AjayJasperJ';
-const resume = `${import.meta.env.BASE_URL}AjayJasperJ_Resume.pdf`;
-// Production work leads the collection for recruiters; experiments follow.
-const categories = [
-  { name: 'Freelance', note: 'Real products. Real-world workflows.', detail: 'Client applications in production, across worship, real estate, and shipping operations.', count: '03' },
-  { name: 'Vibecoded', note: 'Curiosity, code, and a little experimentation.', detail: 'Independent projects built through AI-assisted exploration and hands-on iteration.', count: '02' },
-  { name: 'Internship', note: 'Where the practical learning started.', detail: 'Client projects developed during my Flutter internship.', count: '02' },
-  { name: 'Other Projects', note: 'More ideas, made tangible.', detail: 'Additional Flutter builds and downloadable experiments.', count: '01' },
-  { name: 'Packages', note: 'Build once. Help the next build.', detail: 'Reusable Flutter packages and developer tools for a better development workflow.', count: '03' },
+const nav = [['Work','work'],['About','about'],['Experience','experience'],['Contact','contact']];
+const skills = [
+  { icon: Smartphone, title:'Mobile experiences', text:'Flutter, Dart, Android and iOS. Responsive UI, app migrations and production delivery.', items:['Flutter','Dart','Android','iOS'] },
+  { icon: WifiOff, title:'Resilient data', text:'Offline-first architecture, connectivity-aware networking, caching and reliable REST integrations.', items:['Dio','Hive','REST APIs','Caching'] },
+  { icon: Layers3, title:'Systems & architecture', text:'Reusable components, clean architecture, state management and pragmatic unit testing.', items:['Clean architecture','State management','Testing'] },
+  { icon: Code2, title:'Engineering workflow', text:'Performance tuning, debugging, Git, and specification-driven AI-assisted development.', items:['Git','Debugging','Performance','AI tooling'] },
 ];
-const projects = [
-  { name: 'Wondertail', category: 'Vibecoded', status: 'In development', description: 'An offline island adventure with exploration, combat, and persistent progression. Built across a Flutter + Flame edition and an evolving Godot 3D edition.', tags: ['Flutter', 'Flame', 'Godot'], repo: 'wondertail', link: 'https://ajayjasperj.github.io/wondertail/', label: 'Play browser preview', visual: 'world', mark: 'W', caption: 'A WORLD WORTH EXPLORING', private: false },
-  { name: 'Mimic Mixamo', category: 'Vibecoded', status: 'In development', description: 'A Linux motion-tracking prototype connecting webcam landmarks to a skinned 3D character. Upper-body tracking and calibration are implemented; full-body tracking is experimental.', tags: ['Flutter', 'Python', 'Motion tracking'], repo: 'mimic_mixamo', link: `${github}/mimic_mixamo`, label: 'Explore development', visual: 'mimic', mark: 'M', caption: 'MOVEMENT INTO EXPRESSION', private: false },
-  { name: 'Nercha', category: 'Freelance', status: 'In production', description: 'Production Flutter client application for accessing worship-related content on Android and iOS. My contribution: independent Flutter application development.', tags: ['Flutter', 'Worship', 'Client work'], repo: 'nercha-worship-app', link: '', label: 'Discuss this project', visual: 'nercha', mark: 'n', caption: 'A MOMENT OF CONNECTION', private: true },
-  { name: 'NearEstate', category: 'Freelance', status: 'In production', description: 'Production Flutter client application for real estate events and property showcases. My contribution: Flutter interfaces and event-management workflows.', tags: ['Flutter', 'Real estate', 'Events'], repo: 'near_estate_app', link: '', label: 'Discuss this project', visual: 'estate', mark: 'NE', caption: 'PLACES. PEOPLE. POSSIBILITIES.', private: true },
-  { name: 'Hellenic', category: 'Freelance', status: 'In production', description: 'Production Flutter client application supporting attendance workflows for a shipping organization. My contribution: mobile interfaces for daily attendance management.', tags: ['Flutter', 'Shipping', 'Attendance'], repo: 'hellenic_shipping_services', link: '', label: 'Discuss this project', visual: 'hellenic', mark: 'H', caption: 'KEEPING THE EVERYDAY ON COURSE', private: true },
-  { name: 'NeoWallet', category: 'Internship', status: 'Internship client project', description: 'A Flutter client project developed during my internship. Part of the practical foundation behind my mobile application development work.', tags: ['Flutter', 'Client project', 'Internship'], repo: 'Neo_Wallet', link: '', label: 'Discuss this project', visual: 'wallet', mark: 'NW', caption: 'PRACTICAL WORK. LASTING LESSONS.', private: true },
-  { name: 'Blood Connect', category: 'Internship', status: 'Internship client project', description: 'An internship client application built with Flutter, contributing to my hands-on experience translating project requirements into mobile interfaces.', tags: ['Flutter', 'Client project', 'Internship'], repo: 'Blood_Connect', link: '', label: 'Discuss this project', visual: 'blood', mark: '+', caption: 'TECHNOLOGY WITH A HUMAN SIDE', private: true },
-  { name: 'iPhone Designer', category: 'Other Projects', status: 'APK available', description: 'A Flutter iPhone designer application created as an interview task. Explore the source code or download the Android APK from the v1.0 release.', tags: ['Flutter', 'Android', 'UI design'], repo: 'Iphone_designer_App', link: `${github}/Iphone_designer_App/releases/download/v1.0/app-release.apk`, label: 'Download APK', visual: 'designer', mark: 'ID', caption: 'DESIGN. EXPERIMENT. BUILD.', private: false },
-  { name: 'LIKE', category: 'Packages', status: 'Published package', description: 'Offline-first Flutter networking built on Dio and Hive. Multi-tier caching, retries, connectivity-aware requests, and reactive UI bindings keep data flows resilient.', tags: ['Flutter', 'Dio', 'Hive'], repo: 'like', link: 'https://pub.dev/packages/like', label: 'Explore on pub.dev', visual: 'like', mark: 'L', caption: 'REQUEST → CACHE → SYNC', private: false },
-  { name: 'LIKE DevTool', category: 'Packages', status: 'Developer tool', description: 'A companion developer-tool project in the LIKE ecosystem. Part of my work on reusable tooling for Flutter application development.', tags: ['Flutter', 'Developer tools', 'LIKE ecosystem'], repo: 'like_devtool', link: '', label: 'Discuss this tool', visual: 'devtool', mark: '</>', caption: 'A CLOSER LOOK AT THE BUILD', private: true },
-  { name: 'Flutter Calendars', category: 'Packages', status: 'Archived repository', description: 'Customizable event and schedule calendars for Flutter, with flexible themes, date selection, and event markers for cross-platform interfaces.', tags: ['Flutter', 'Dart', 'Calendar UI'], repo: 'flutter_calenders', link: `${github}/flutter_calenders`, label: 'Explore repository', visual: 'calendar', mark: '31', caption: 'SMALL DETAILS. BETTER INTERFACES.', private: false },
+const experience = [
+  {date:'Oct 2025 — Present', role:'Flutter Developer', company:'Wibits Web Solutions LLP', location:'Nagercoil', description:'Develop and maintain production Flutter applications backed by REST APIs and complex business workflows. Migrate existing apps to Flutter, create reusable components, and improve performance and code quality.',current:true},
+  {date:'Independent projects', role:'Freelance Flutter Developer', company:'Client applications',location:'',description:'Delivered mobile applications across spiritual worship, real estate event management, and shipping attendance management: Nercha, NearEstate, and Hellenic.',current:false},
+  {date:'Aug 2024 — Feb 2025', role:'Flutter App Development Trainee', company:'Srishti Innovative',location:'Trivandrum',description:'Completed a six-month practical Flutter internship, earning an A+ performance grade for the internship project.',current:false},
+  {date:'2020 — 2024', role:'B.E. Computer Science & Engineering', company:'Ponjesly College of Engineering',location:'Nagercoil',description:'Built a foundation in software development and computer science.',current:false},
 ];
-const projectDownloads: Record<string, { label: string; href: string }[]> = {
-  'Nercha': [
-    { label: 'Google Play', href: 'https://play.google.com/store/apps/details?id=com.nercha.app&hl=en_IN' },
-    { label: 'App Store', href: 'https://apps.apple.com/in/app/nercha/id6757637572' },
-  ],
-  'NearEstate': [
-    { label: 'Google Play', href: 'https://play.google.com/store/apps/details?id=com.nearestate.events&hl=en_IN' },
-    { label: 'App Store', href: 'https://apps.apple.com/in/app/near-estate/id6760655554' },
-  ],
-  'Hellenic': [
-    { label: 'Google Play', href: 'https://play.google.com/store/apps/details?id=com.yashellenic.app&hl=en_IN' },
-    { label: 'App Store', href: 'https://apps.apple.com/in/app/hellenics/id6760386957' },
-  ],
-  'Wondertail': [{ label: 'Download releases', href: `${github}/wondertail/releases` }],
-  'Mimic Mixamo': [{ label: 'Download releases', href: `${github}/mimic_mixamo/releases` }],
-};
-const skills = [ { icon: Smartphone, title: 'Cross-platform apps', text: 'Flutter, Dart, Android, responsive interfaces, and application migrations.' }, { icon: WifiOff, title: 'Reliable data flows', text: 'REST APIs, Dio, Hive, local caching, and offline-first workflows.' }, { icon: Layers3, title: 'Maintainable systems', text: 'Clean architecture, reusable components, state management, and unit testing.' }, { icon: Code2, title: 'Thoughtful engineering', text: 'Performance optimization, debugging, Git, and specification-driven AI workflows.' } ];
-function ProjectVisual({ kind }: { kind: string }) {
-  if (kind === 'like') return <div className="package-art" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="like-symbol">L<span>↗</span></div><span className="art-chip chip-one"><Check size={12}/> cached locally</span><span className="art-chip chip-two">200 OK · synced</span></div>;
-  if (kind === 'world') return <div className="world-art" aria-hidden="true"><div className="sun"/><div className="island island-back"/><div className="island island-front"><span>✦</span></div><div className="world-line"/><span className="world-label">THE NEXT ISLAND AWAITS</span></div>;
-  if (kind !== 'calendar') {
-    const symbols: Record<string, string> = { mimic: 'M', nercha: 'n', estate: 'NE', hellenic: 'H', wallet: 'NW', blood: '+', devtool: '</>', designer: 'ID' };
-    return <div className={`identity-art identity-${kind}`} aria-hidden="true"><div className="identity-ring"/><div className="identity-ring second"/><span className="identity-monogram">{symbols[kind]}</span><div className="identity-orbit-dot"/><span className="identity-label">{kind === 'mimic' ? 'CAPTURE / CALIBRATE / CREATE' : kind === 'devtool' ? 'INSPECT / UNDERSTAND / BUILD' : 'FLUTTER APPLICATION'}</span>{kind === 'mimic' && <div className="tracking-points"><i/><i/><i/><i/><i/></div>}</div>;
-  }
-  return <div className="calendar-art" aria-hidden="true"><div className="mini-calendar"><div className="calendar-title">Make room for what matters.<span>OCTOBER <b>2026</b></span></div><div className="dates">{['M','T','W','T','F','S','S',...Array.from({length:28},(_,i)=>i+1)].map((d,i)=><span key={i} className={i === 20 ? 'selected-date' : ''}>{d}</span>)}</div><div className="calendar-event"><i/> Build something good <span>10:00</span></div></div></div>;
+
+function Header(){
+  const [menu,setMenu]=useState(false);
+  const [active,setActive]=useState('home');
+  useEffect(()=>{
+    const observer=new IntersectionObserver(entries=>{
+      const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);
+      if(visible[0])setActive(visible[0].target.id);
+    },{rootMargin:'-18% 0px -55% 0px'});
+    ['home',...nav.map(([,id])=>id)].forEach(id=>{const el=document.getElementById(id);if(el)observer.observe(el);});
+    return ()=>observer.disconnect();
+  },[]);
+  useEffect(()=>{
+    if(!menu)return;
+    const close=(e:KeyboardEvent)=>{if(e.key==='Escape')setMenu(false);};
+    window.addEventListener('keydown',close);
+    return ()=>window.removeEventListener('keydown',close);
+  },[menu]);
+  return <header className="site-header"><div className="header-inner">
+    <a className="brand" href="#home" aria-label="Ajay Jasper J home" onClick={()=>setMenu(false)}><span className="brand-mark">aj<span>.</span></span><span className="brand-name">AJAY JASPER J<small>FLUTTER DEVELOPER</small></span></a>
+    <nav id="navigation" className={menu?'nav-links is-open':'nav-links'} aria-label="Main navigation">{nav.map(([label,id])=><a onClick={()=>setMenu(false)} href={'#'+id} key={id} aria-current={active===id?'location':undefined}>{label}</a>)}</nav>
+    <a className="header-cta" href={'mailto:'+email}>Let's talk <ArrowUpRight size={17}/></a>
+    <button className="menu-button" aria-expanded={menu} aria-controls="navigation" aria-label={menu?'Close menu':'Open menu'} onClick={()=>setMenu(v=>!v)}>{menu?<X/>:<Menu/>}</button>
+  </div></header>;
 }
-export default function App() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [filter, setFilter] = useState('All work');
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    try {
-      const saved = localStorage.getItem('ajay-portfolio-theme');
-      if (saved === 'light' || saved === 'dark') return saved;
-    } catch { /* Storage can be unavailable in privacy mode. */ }
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  });
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.style.colorScheme = theme;
-    try { localStorage.setItem('ajay-portfolio-theme', theme); } catch { /* Optional persistence. */ }
-  }, [theme]);
+
+function Contact(){
+  const [copy,setCopy]=useState(false);
+  const [failed,setFailed]=useState(false);
+  useEffect(()=>{if(!copy)return;const t=window.setTimeout(()=>setCopy(false),2200);return()=>window.clearTimeout(t);},[copy]);
+  const copyEmail=async()=>{try{await navigator.clipboard.writeText(email);setCopy(true);setFailed(false);}catch{setFailed(true);}};
+  return <section id="contact" className="contact-section"><div className="section-shell contact-inner">
+    <span className="section-label"><i/> GET IN TOUCH</span>
+    <div className="contact-main"><h2>Let’s build<br/>something <em>good.</em></h2><a href={'mailto:'+email} className="contact-arrow" aria-label="Email Ajay"><ArrowUpRight strokeWidth={1.3}/></a></div>
+    <div className="contact-bottom"><p>I’m open to meaningful mobile development opportunities, interesting projects, and good conversations.</p><div className="contact-links"><div className="email-row"><a href={'mailto:'+email}><Mail size={18}/> {email}</a><button className="icon-button" type="button" title="Copy email" aria-label="Copy email address" onClick={copyEmail}>{copy?<Check size={18}/>:<Copy size={18}/>}</button></div><div className="copy-notice" role="status">{copy?'Email copied':failed?'Could not copy. You can select the email address.':''}</div><div className="social-links"><a href={github} target="_blank" rel="noreferrer"><Github size={17}/> GitHub <ArrowUpRight size={14}/></a><a href={linkedin} target="_blank" rel="noreferrer"><Linkedin size={17}/> LinkedIn <ArrowUpRight size={14}/></a></div></div></div>
+  </div></section>;
+}
+
+export default function App(){
+  const [motion,setMotion]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(()=>{
+    const toggle=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const change=(e:MediaQueryListEvent)=>{if(e.matches)setMotion(false);};
+    toggle.addEventListener('change',change);
+    return()=>toggle.removeEventListener('change',change);
+  },[]);
+  useEffect(()=>{
+    document.documentElement.dataset.motion=motion?'on':'off';
+  },[motion]);
+  useEffect(()=>{
+    if(!motion)return;
+    // Keep content visible until an intersection observer is available.
+    const targets=Array.from(document.querySelectorAll<HTMLElement>('.section-heading,.skill-card,.experience-item'));
+    const observer=new IntersectionObserver(entries=>{
+      for(const e of entries)if(e.isIntersecting){e.target.classList.add('revealed');observer.unobserve(e.target);}
+    },{threshold:.13});
+    for(const target of targets){if(target.getBoundingClientRect().top>innerHeight)target.classList.add('reveal-ready');observer.observe(target);}
+    return()=>{observer.disconnect();targets.forEach(t=>t.classList.remove('reveal-ready','revealed'));};
+  },[motion]);
   return <>
-    <a className="skip-link" href="#main">Skip to content</a>
-    <header className="site-header"><div className="nav-wrap"><a className="wordmark" href="#home" aria-label="Ajay Jasper home">aj<span>·</span><small>AJAY JASPER J</small></a><button className="menu-toggle" onClick={()=>setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="main-nav" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}>{menuOpen ? <X/> : <Menu/>}</button><div className="header-actions"><button className="theme-toggle" type="button" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'} title={theme === 'light' ? 'Dark mode' : 'Light mode'} aria-pressed={theme === 'dark'}>{theme === 'light' ? <Moon size={18}/> : <Sun size={18}/>}<span>{theme === 'light' ? 'Dark' : 'Light'}</span></button></div><nav id="main-nav" className={menuOpen ? 'open' : ''} aria-label="Main navigation">{[['Work','work'],['About','about'],['Experience','experience']].map(([name,id])=><a key={id} href={`#${id}`} onClick={()=>setMenuOpen(false)}>{name}</a>)}<a href="mailto:ajayjasperj@outlook.com" className="nav-contact">Let’s talk <ArrowUpRight size={16}/></a></nav></div></header>
+    <a href="#main" className="skip-link">Skip to content</a>
+    <CursorSmoke enabled={motion}/>
+    <Header/>
     <main id="main">
-      <section id="home" className="hero section-wrap"><div className="hero-content"><div className="eyebrow"><span className="status-dot"/> FLUTTER DEVELOPER · TAMIL NADU, INDIA</div><h1>Flutter developer.<br/>Android &amp; iOS apps.<br/><em>Built for production.</em></h1><p className="hero-description">I’m Ajay Jasper J. I build and deliver Flutter applications for Android and iOS, including production client apps for worship, real estate events, and shipping operations.</p><div className="hero-actions"><a className="button primary" href="#work">Explore my work <ArrowDown size={17}/></a><a className="button secondary" href={resume} download="AjayJasperJ_Resume.pdf">Download resume <Download size={17}/></a></div><div className="hero-note"><span/> Open to mobile development opportunities</div><div className="hero-proof"><div><strong>03</strong><span>Production client apps</span></div><div><strong>{String(categories.length).padStart(2, '0')}</strong><span>Areas of work</span></div><div><strong>{String(projects.length).padStart(2, '0')}</strong><span>Selected projects</span></div></div></div><div className="hero-art" aria-label="Illustrative mobile interface"><div className="art-topline"><span>CRAFT / CODE / SHIP</span><span>01 — MOBILE</span></div><div className="phone"><div className="phone-camera"/><div className="phone-bar"><span>9:41</span><span>••• ▰</span></div><div className="phone-content"><span className="phone-kicker">A LITTLE EVERY DAY</span><h2>Ideas into<br/>everyday impact<span>↗</span></h2><div className="phone-landscape"><div className="landscape-sun"/><div className="mountain back"/><div className="mountain front"/><span>Made for the journey.</span></div><div className="phone-row"><span className="phone-icon"><Layers3 size={20}/></span><div>Built with intention<small>Simple outside. Solid inside.</small></div><Check size={17}/></div><div className="phone-bottom"><span>⌂</span><span>◈</span><span>◎</span></div></div></div><div className="floating-note"><span className="status-dot"/><div>Connection lost?<strong>The experience continues.</strong></div><WifiOff size={20}/></div><div className="art-bottomline"><span>FLUTTER & DART</span><span>THOUGHTFULLY ENGINEERED ↗</span></div></div></section>
-      <div className="capability-strip"><div className="section-wrap"><span>PRODUCTION FLUTTER</span><i>✦</i><span>OFFLINE-FIRST THINKING</span><i>✦</i><span>REUSABLE BY DESIGN</span><i>✦</i><span>OPEN-SOURCE CRAFT</span></div></div>
-      <section id="work" className="section-wrap work-section">
-        <div className="section-heading"><div><span className="eyebrow">01 / THE PROJECT COLLECTION</span><h2>A place for every idea.<br/><em>A purpose for every build.</em></h2></div><p>Explore shipped Flutter applications first, followed by developer packages, internship work, and experiments. Each project shows what it does and where you can see it.</p></div>
-        <div className="collection-overview">{categories.map((c,i)=><a href={`#category-${c.name.toLowerCase()}`} key={c.name} onClick={()=>setFilter('All work')}><span className="overview-number">0{i+1}</span><strong>{c.name}</strong><span className="overview-count">{c.count} projects</span><ArrowUpRight size={18}/></a>)}</div>
-        <div className="work-toolbar"><div className="filters" role="group" aria-label="Filter projects">{['All work',...categories.map(c=>c.name)].map(f=><button key={f} className={filter === f ? 'active' : ''} aria-pressed={filter === f} onClick={()=>setFilter(f)}>{f}<span>{f === 'All work' ? projects.length : projects.filter(p=>p.category === f).length}</span></button>)}</div><a className="text-link" href={github} target="_blank" rel="noreferrer">GitHub profile <ArrowUpRight size={16}/></a></div>
-        <div className="project-collection" aria-live="polite">{categories.filter(c=>filter === 'All work' || filter === c.name).map((c)=><section className="project-group" id={`category-${c.name.toLowerCase()}`} key={c.name} aria-labelledby={`heading-${c.name}`}>
-          <div className="category-heading"><div><span className="eyebrow">{c.count} PROJECTS / {c.name.toUpperCase()}</span><h3 id={`heading-${c.name}`}>{c.note}</h3></div><p>{c.detail}</p></div>
-          <div className="projects">{projects.filter(p=>p.category === c.name).map(p=><article className={`project-card project-${p.visual}`} key={p.name}>
-            <div className="project-visual"><div className="visual-heading"><span>{p.category.toUpperCase()}</span><span className={`project-status ${p.status === 'In production' || p.status === 'Published package' ? 'status-live' : ''}`}><i/>{p.status}</span></div><ProjectVisual kind={p.visual}/><span className="visual-caption">{p.caption}</span><span className="visual-watermark">{p.name}</span></div>
-            <div className="project-details"><span className="project-type">{p.private ? 'PRIVATE SOURCE' : 'PUBLIC REPOSITORY'}</span><h4>{p.name}</h4><p>{p.description}</p><div className="tags">{p.tags.map(t=><span key={t}>{t}</span>)}</div><div className="project-downloads">{(projectDownloads[p.name] || []).map(link=><a key={link.label} href={link.href} target="_blank" rel="noreferrer" aria-label={`${p.name}: ${link.label}`}><Download size={13}/>{link.label}<ArrowUpRight size={12}/></a>)}</div><div className="project-links"><a href={p.private ? `mailto:ajayjasperj@outlook.com?subject=${encodeURIComponent('Project enquiry: '+p.name)}` : p.link} {...(!p.private ? {target:'_blank',rel:'noreferrer'} : {})}>{p.label} <ArrowUpRight size={16}/></a>{p.private ? <span className="private-source">Private repository</span> : <a href={`${github}/${p.repo}`} target="_blank" rel="noreferrer" aria-label={`${p.name} source on GitHub`}><Github size={18}/></a>}</div></div>
-          </article>)}</div>
-        </section>)}</div><div className="work-footnote"><span className="status-dot"/><p>Production statuses reflect my client work. Development projects are ongoing experiments. Project artwork is illustrative; client source code remains private.</p></div>
+      <section id="home" className="hero section-shell">
+        <div className="hero-copy">
+          <div className="hero-location"><span className="availability"><i/> Open to opportunities</span><span><MapPin size={14}/> Tamil Nadu, India</span></div>
+          <p className="hero-name">Hello, I’m Ajay Jasper J.</p>
+          <h1>Engineering<br/>mobile <em>experiences.</em></h1>
+          <p className="hero-description">Flutter developer building production Android &amp; iOS applications, offline-first systems, and developer tools with thoughtful interfaces.</p>
+          <div className="hero-actions"><a className="button primary" href="#work">Explore my work <ArrowDownRight size={19}/></a><a className="button secondary" href={resume} download="AjayJasperJ_Resume.pdf"><Download size={18}/> Résumé</a></div>
+          <div className="hero-social"><a href={github} target="_blank" rel="noreferrer" aria-label="GitHub profile"><Github size={20}/></a><a href={linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn profile"><Linkedin size={20}/></a><a href={'mailto:'+email} aria-label="Email Ajay"><Mail size={20}/></a></div>
+        </div>
+        <MotionField enabled={motion} onToggle={()=>setMotion(v=>!v)}/>
+        <div className="hero-footer"><a href="#work" className="scroll-prompt"><ArrowDown size={16}/> Scroll to explore</a><div className="hero-stats"><span><strong>03</strong> Production client apps</span><span><strong>{projects.length}</strong> Selected projects</span></div></div>
       </section>
-      <section id="about" className="about-section"><div className="section-wrap"><div className="section-heading"><div><span className="eyebrow">02 / THE WAY I BUILD</span><h2>More than pixels.<br/><em>The whole experience.</em></h2></div><div className="about-intro"><p>I’m a Flutter developer based in Marthandam, Tamil Nadu. My work spans production mobile applications, freelance client projects, CRM workflows, and migrations from other frameworks to Flutter.</p><p>I care about what happens after the screen looks good: how data moves, what happens offline, and how easily the next developer can build on it.</p></div></div><div className="skills-grid">{skills.map(({icon:Icon,title,text})=><article key={title}><Icon size={25}/><h3>{title}</h3><p>{text}</p></article>)}</div><div className="client-work"><span className="eyebrow">ALSO BUILT INDEPENDENTLY</span><p>Spiritual worship app <span>↗</span> Real estate event management <span>↗</span> Shipping attendance management</p></div></div></section>
-      <section id="experience" className="section-wrap experience-section"><div><span className="eyebrow">03 / EXPERIENCE</span><h2>Learning by building.<br/><em>Growing by shipping.</em></h2><a className="text-link" href={resume} download="AjayJasperJ_Resume.pdf">Download resume (PDF) <Download size={16}/></a></div><div className="timeline"><article><div className="timeline-meta"><span>INDEPENDENT / FREELANCE</span><span className="current-label">PRODUCTION CLIENT APPS</span></div><h3>Freelance Flutter Developer</h3><h4>Independent client projects</h4><p>Developed and delivered Flutter applications for independent clients across spiritual worship, real estate event management, and shipping attendance management.</p><p><strong>Nercha</strong> — Worship-related content and mobile access.<br/><strong>NearEstate</strong> — Event organization and property showcase workflows.<br/><strong>Hellenic</strong> — Attendance management for a shipping organization.</p><a className="text-link" href="#category-freelance">Explore freelance projects <ArrowUpRight size={16}/></a></article><article><div className="timeline-meta"><span>OCT 2025 — PRESENT</span><span className="current-label">CURRENT</span></div><h3>Flutter Developer</h3><h4>Wibits Web Solutions LLP <span>· Nagercoil</span></h4><p>Develop and maintain production Flutter apps with REST API integrations and complex business workflows. Migrate existing apps to Flutter, create reusable components, and improve performance and code quality.</p></article><article><div className="timeline-meta"><span>AUG 2024 — FEB 2025</span></div><h3>Flutter App Development Trainee</h3><h4>Srishti Innovative <span>· Trivandrum</span></h4><p>Completed a six-month practical Flutter internship, earning an A+ performance grade for the internship project.</p></article><article><div className="timeline-meta"><span>2020 — 2024</span></div><h3>B.E. Computer Science & Engineering</h3><h4>Ponjesly College of Engineering <span>· Nagercoil</span></h4></article></div></section>
-      <section id="contact" className="contact-section"><div className="section-wrap"><span className="eyebrow">04 / WHAT’S NEXT?</span><h2>Have something<br/><em>worth building?</em><a href="mailto:ajayjasperj@outlook.com" aria-label="Email Ajay Jasper"><ArrowUpRight/></a></h2><div className="contact-bottom"><p>Open to new technologies, good teams,<br/>and meaningful mobile development opportunities.</p><a href="mailto:ajayjasperj@outlook.com"><Mail size={19}/> ajayjasperj@outlook.com</a></div></div></section>
-    </main><footer className="section-wrap"><a className="wordmark" href="#home">aj<span>·</span></a><p>© {new Date().getFullYear()} Ajay Jasper J</p><div><a href={github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14}/></a><a href="https://www.linkedin.com/in/ajay-jasper-j-8563852b4/" target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={14}/></a><a href="#home">Back to top ↑</a><AmbientMusic/></div></footer>
+      <ProjectGallery/>
+      <section id="about" className="section-shell about-section">
+        <div className="section-heading"><div><span className="section-label"><i/> ABOUT ME</span><h2>Code with<br/><em>intent.</em></h2></div><div className="about-copy"><p>I’m a Flutter developer based in Marthandam, Tamil Nadu. My work spans production mobile apps, freelance client projects, CRM workflows, and migrations from other frameworks to Flutter.</p><p>I care about the details beyond the UI: how data flows, what happens offline, and how easy it is for the next developer to build on the code.</p><a href={resume} className="text-link" download="AjayJasperJ_Resume.pdf">View my résumé <ArrowUpRight size={17}/></a></div></div>
+        <div className="skills-grid">{skills.map(({icon:Icon,title,text,items})=><article className="skill-card" key={title}><div className="skill-icon"><Icon size={25} strokeWidth={1.6}/></div><h3>{title}</h3><p>{text}</p><ul className="tags">{items.map(item=><li key={item}>{item}</li>)}</ul></article>)}</div>
+      </section>
+      <section id="experience" className="section-shell experience-section">
+        <div className="experience-intro"><span className="section-label"><i/> EXPERIENCE</span><h2>Learning.<br/><em>Building.<br/>Shipping.</em></h2><p>Growing through real client work, product development, and hands-on engineering.</p><a className="button secondary" href={resume} download="AjayJasperJ_Resume.pdf"><Download size={17}/> Full résumé</a></div>
+        <div className="timeline">{experience.map(e=><article className="experience-item" key={e.role}><div className="timeline-dot"/><div className="experience-date">{e.date}{e.current&&<span className="current"><i/> Current</span>}</div><h3>{e.role}</h3><div className="experience-company">{e.company}{e.location&&<span> · {e.location}</span>}</div><p>{e.description}</p></article>)}</div>
+      </section>
+      <Contact/>
+    </main>
+    <footer className="site-footer"><div className="section-shell"><a href="#home" className="brand" aria-label="Back to home"><span className="brand-mark">aj<span>.</span></span></a><span>© {new Date().getFullYear()} Ajay Jasper J</span><a className="text-link" href="#home">Back to top <ArrowUp size={17}/></a></div></footer>
   </>;
 }
