@@ -15,7 +15,9 @@ npm run build
 npm run preview
 ```
 
-## Interactions and accessibility
+## Themes, interactions and accessibility
+
+- Dark mode is the default regardless of the system color preference. Use the header theme control to switch to the distinct editorial light theme. The visitor’s selection is saved locally and restored before the next page render.
 
 - The hero uses a static, transparent WebP portrait, with no interactive container, touch capture, or continuously running portrait animation.
 - A subtle, page-wide smoke trail is enabled for fine pointers and only draws while the trail is visible. It respects the visitor's reduced-motion preference.
@@ -29,7 +31,8 @@ npm run preview
 - `src/components/ProjectGallery.tsx` — filterable project collection.
 - `src/components/CursorSmoke.tsx` — lightweight page-wide cursor trail.
 - `public/ajay-portrait.webp` — optimized, transparent hero portrait.
-- `src/portfolio.css` — design system and responsive layouts.
+- `src/portfolio.css` — dark design system and shared responsive layouts.
+- `src/light-theme.css` — independent light-mode palette, typography, cards, and section treatments.
 - `index.html` — search and social metadata.
 
 ## GitHub Pages

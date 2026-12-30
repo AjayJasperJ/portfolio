@@ -1,9 +1,18 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en" data-theme="dark"><head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Ajay Jasper J — Mobile & Flutter Developer</title>
 <meta name="description" content="Ajay Jasper J builds production Flutter apps, offline-first systems, and reusable developer tools. Explore production Android and iOS applications, freelance client work, and Flutter packages."/>
 <meta name="author" content="Ajay Jasper J"/><meta name="theme-color" content="#0b0e0c"/>
+<style>html{background:#0b0e0c;color-scheme:dark}html[data-theme="light"]{background:#f7f5ec;color-scheme:light}</style>
+<script>
+try {
+  if (localStorage.getItem('ajay-portfolio-theme-v2') === 'light') {
+    document.documentElement.dataset.theme = 'light';
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f7f5ec');
+  }
+} catch (error) { /* Dark remains the default if storage is unavailable. */ }
+</script>
 <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg"/>
 <link rel="canonical" href="__PORTFOLIO_URL__"/>
 <meta property="og:title" content="Ajay Jasper J — Mobile & Flutter Developer"/>

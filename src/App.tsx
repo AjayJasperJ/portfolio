@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowDownRight, ArrowUp, ArrowUpRight, Code2, Download, Github, Layers3, Mail, Menu, Smartphone, WifiOff, X, MapPin, Linkedin, Copy, Check } from 'lucide-react';
+import { ArrowDown, ArrowDownRight, ArrowUp, ArrowUpRight, Code2, Download, Github, Layers3, Mail, Menu, Smartphone, WifiOff, X, MapPin, Linkedin, Copy, Check, Moon, Sun } from 'lucide-react';
 import CursorSmoke from './components/CursorSmoke';
 import ProjectGallery from './components/ProjectGallery';
 import { email, github, linkedin, resume, projects } from './data';
 import './portfolio.css';
+import './light-theme.css';
 
 const nav = [['Work','work'],['About','about'],['Experience','experience'],['Contact','contact']];
 const skills = [
@@ -19,7 +20,9 @@ const experience = [
   {date:'2020 — 2024', role:'B.E. Computer Science & Engineering', company:'Ponjesly College of Engineering',location:'Nagercoil',description:'Built a foundation in software development and computer science.',current:false},
 ];
 
-function Header(){
+type Theme = 'dark' | 'light';
+
+function Header({theme,onToggleTheme}: {theme:Theme;onToggleTheme:()=>void}){
   const [menu,setMenu]=useState(false);
   const [active,setActive]=useState('home');
   useEffect(()=>{
@@ -39,8 +42,11 @@ function Header(){
   return <header className="site-header"><div className="header-inner">
     <a className="brand" href="#home" aria-label="Ajay Jasper J home" onClick={()=>setMenu(false)}><span className="brand-mark">aj<span>.</span></span><span className="brand-name">AJAY JASPER J<small>FLUTTER DEVELOPER</small></span></a>
     <nav id="navigation" className={menu?'nav-links is-open':'nav-links'} aria-label="Main navigation">{nav.map(([label,id])=><a onClick={()=>setMenu(false)} href={'#'+id} key={id} aria-current={active===id?'location':undefined}>{label}</a>)}</nav>
-    <a className="header-cta" href={'mailto:'+email}>Let's talk <ArrowUpRight size={17}/></a>
-    <button className="menu-button" aria-expanded={menu} aria-controls="navigation" aria-label={menu?'Close menu':'Open menu'} onClick={()=>setMenu(v=>!v)}>{menu?<X/>:<Menu/>}</button>
+    <div className="header-actions">
+      <button className="theme-toggle" type="button" aria-label={theme==='dark'?'Switch to light mode':'Switch to dark mode'} title={theme==='dark'?'Switch to light mode':'Switch to dark mode'} onClick={onToggleTheme}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}<span>{theme==='dark'?'Light':'Dark'}</span></button>
+      <a className="header-cta" href={'mailto:'+email}>Let's talk <ArrowUpRight size={17}/></a>
+      <button className="menu-button" aria-expanded={menu} aria-controls="navigation" aria-label={menu?'Close menu':'Open menu'} onClick={()=>setMenu(v=>!v)}>{menu?<X/>:<Menu/>}</button>
+    </div>
   </div></header>;
 }
 
@@ -57,6 +63,13 @@ function Contact(){
 }
 
 export default function App(){
+  // The head script restores an explicitly saved preference before the first paint.
+  const [theme,setTheme]=useState<Theme>(()=>document.documentElement.dataset.theme==='light'?'light':'dark');
+  useEffect(()=>{
+    document.documentElement.dataset.theme=theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='light'?'#f7f5ec':'#0b0e0c');
+    try{localStorage.setItem('ajay-portfolio-theme-v2',theme);}catch{/* Storage may be disabled. */}
+  },[theme]);
   const [motion,setMotion]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(()=>{
     const toggle=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -79,8 +92,8 @@ export default function App(){
   },[motion]);
   return <>
     <a href="#main" className="skip-link">Skip to content</a>
-    <CursorSmoke enabled={motion}/>
-    <Header/>
+    <CursorSmoke enabled={motion} theme={theme}/>
+    <Header theme={theme} onToggleTheme={()=>setTheme(t=>t==='dark'?'light':'dark')}/>
     <main id="main">
       <section id="home" className="hero section-shell">
         <div className="hero-copy">
