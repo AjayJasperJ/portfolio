@@ -17,9 +17,9 @@ npm run preview
 
 ## Interactions and accessibility
 
-- The interactive motion study uses Canvas 2D with drifting smoke particles and animated filaments. Move a mouse, drag with one finger, or pinch with two fingers to interact. Touch gestures are limited to the artwork; no camera or microphone is used.
-- The page-wide smoke trail is enabled for fine pointers, and drawing stops when the trail dissipates. The hero loop does not draw offscreen or when the document is hidden.
-- Pause or resume the animations using the field controls. The initial setting respects the visitor's reduced-motion preference. All navigation and project actions remain accessible when motion is disabled.
+- The hero uses a static, transparent WebP portrait, with no interactive container, touch capture, or continuously running portrait animation.
+- A subtle, page-wide smoke trail is enabled for fine pointers and only draws while the trail is visible. It respects the visitor's reduced-motion preference.
+- Basic CSS transitions and scroll reveals provide light motion; all navigation and project actions remain accessible without animation.
 - Project filters run locally. App store links, public repositories, downloads, and private-source enquiry links are preserved.
 
 ## Content and components
@@ -27,7 +27,8 @@ npm run preview
 - `src/data.ts` — project descriptions, categories, downloads, and public profile links.
 - `src/App.tsx` — navigation, hero, skills, experience, and contact.
 - `src/components/ProjectGallery.tsx` — filterable project collection.
-- `src/components/MotionField.tsx` and `CursorSmoke.tsx` — canvas animations and pointer/touch effects.
+- `src/components/CursorSmoke.tsx` — lightweight page-wide cursor trail.
+- `public/ajay-portrait.webp` — optimized, transparent hero portrait.
 - `src/portfolio.css` — design system and responsive layouts.
 - `index.html` — search and social metadata.
 

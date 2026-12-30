@@ -54,7 +54,7 @@ em { color: var(--accent); font-style: normal; }
 .hero-location {display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);margin-bottom:46px;}
 .hero-location>span {display:flex;gap:7px;align-items:center;}
 .availability {color:var(--accent);padding:7px 10px;border-radius:100px;border:1px solid #394c32;background:#152014;}
-.availability i,.section-label i,.field-top i,.current i {width:7px;height:7px;flex:none;border-radius:50%;background:var(--accent);box-shadow:0 0 12px #b3ff7c75;}
+.availability i,.section-label i,.current i {width:7px;height:7px;flex:none;border-radius:50%;background:var(--accent);box-shadow:0 0 12px #b3ff7c75;}
 .hero-name {font-size:clamp(15px,1.5vw,19px);letter-spacing:-.01em;margin-bottom:17px;color:#cbd1c5;}
 .hero h1 {font-size:clamp(3.5rem,5.5vw,5.85rem);line-height:.99;font-weight:700;letter-spacing:-.072em;text-wrap:initial;}
 .hero h1 em {display:inline-block;}
@@ -75,29 +75,10 @@ em { color: var(--accent); font-style: normal; }
 .hero-stats {gap:30px; flex-wrap:wrap;}
 .hero-stats strong {color:var(--accent);font-family:var(--mono);font-size:17px;}
 .hero-role {font-family:var(--mono);letter-spacing:.06em;color:var(--faint);font-size:10px;}
-.motion-field {position:relative;background:radial-gradient(ellipse at 55% 52%,#233326 0%,#121912 44%,#101510 72%);border:1px solid #344034;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px #0005;min-width:0;}
-.field-top,.field-bottom {display:flex;align-items:center;justify-content:space-between;padding:16px 18px;color:#aab8a7;font-family:var(--mono);font-size:10px;letter-spacing:.065em;position:relative;z-index:2;background:#121711cc;}
-.field-top {border-bottom:1px solid #303b2d;}
-.field-top span,.field-bottom span {display:flex;align-items:center;gap:8px;}
-.field-top i {width:6px;height:6px;}
-.field-stage {height:clamp(350px,39vw,530px);position:relative;isolation:isolate;overflow:hidden;}
-.field-stage.is-interactive {touch-action:none;cursor:crosshair;}
-.field-stage canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;}
-.field-grid {position:absolute;inset:0;background:linear-gradient(#b5d8a80a 1px,transparent 1px),linear-gradient(90deg,#b5d8a80a 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(ellipse at center,black 0%,#0009 60%,transparent 85%);}
-.field-cross {position:absolute;color:#7c9674;font-family:var(--mono);font-size:18px;font-weight:300;z-index:2;pointer-events:none;}
-.field-cross-top {top:21px;left:22px;}
-.field-cross-bottom {bottom:21px;right:22px;}
-.field-axis {pointer-events:none;position:absolute;inset:38px 42px;display:flex;justify-content:space-between;align-items:center;color:#698061;font:15px var(--mono);}
-/* Transparent portrait blends into the motion artwork, with its own foreground smoke layer. */
-.field-portrait {position:absolute;inset:auto 0 -1px;width:100%;height:96%;object-fit:contain;object-position:center bottom;pointer-events:none;user-select:none;z-index:2;filter:drop-shadow(0 0 24px #b8fb8f26);mask-image:linear-gradient(to bottom,#000 0%,#000 87%,transparent 100%);}
-.field-stage .field-trail {z-index:3;opacity:.86;}
-.field-cross {z-index:4;}
-.field-bottom {border-top:1px solid #303b2d;letter-spacing:0;font-size:11px;gap:10px;}
-.field-bottom>span {line-height:1.4;}
-.field-bottom>span svg {flex:none;color:var(--accent);}
-.field-controls {display:flex;gap:7px;flex:none;}
-.field-controls button,.icon-button {cursor:pointer;display:grid;place-items:center;color:var(--muted);background:#141a14;border:1px solid #344034;width:36px;height:36px;border-radius:7px;transition:background .2s,color .2s,border-color .2s;}
-.field-controls button:hover,.icon-button:hover {color:var(--accent);border-color:#76985f;background:#1d2b18;}
+/* Unframed portrait, with a soft fade into the page background. */
+.hero-portrait {display:block;width:100%;max-width:570px;height:auto;justify-self:center;align-self:center;object-fit:contain;filter:drop-shadow(0 16px 30px #0004);mask-image:linear-gradient(to bottom,#000 0%,#000 86%,transparent 100%);}
+.icon-button {cursor:pointer;display:grid;place-items:center;color:var(--muted);background:#141a14;border:1px solid #344034;width:36px;height:36px;border-radius:7px;transition:background .2s,color .2s,border-color .2s;}
+.icon-button:hover {color:var(--accent);border-color:#76985f;background:#1d2b18;}
 .work-section,.about-section,.experience-section {padding-top:clamp(74px,10vw,135px);padding-bottom:clamp(74px,9vw,120px);}
 .section-heading {display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.65fr);align-items:end;gap:32px;margin-bottom:40px;}
 .section-label {color:#b4c1b1;font:11px var(--mono);letter-spacing:.13em;display:flex;align-items:center;gap:9px;margin-bottom:22px;}
@@ -205,7 +186,6 @@ em { color: var(--accent); font-style: normal; }
 .reveal-ready.revealed,.reveal-ready:focus-within {opacity:1;transform:none;}
 @keyframes arrival {from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
 [data-motion="on"] .hero-copy {animation:arrival .75s ease-out both;}
-[data-motion="on"] .motion-field {animation:arrival .8s .08s ease-out both;}
 [data-motion="off"] *,[data-motion="off"] *::before,[data-motion="off"] *::after {animation-duration:0.001ms!important;transition-duration:0.001ms!important;scroll-behavior:auto!important;}
 html[data-motion="off"] {scroll-behavior:auto;}
 [data-motion="off"] .reveal-ready {opacity:1;transform:none;}
@@ -235,8 +215,7 @@ html[data-motion="off"] {scroll-behavior:auto;}
   .hero h1 {font-size:clamp(3rem,9.3vw,5.15rem);}
   .hero-description {max-width:570px;}
   .hero-social {margin-top:20px;}
-  .motion-field {max-width:100%;width:100%;}
-  .field-stage {height:clamp(270px,65vw,440px);}
+  .hero-portrait {width:min(100%,440px);}
   .hero-footer {margin-top:0;padding-top:19px;gap:10px;align-items:flex-start;}
   .hero-stats {gap:13px;}
   .hero-stats span {font-size:11px;gap:5px;}
@@ -269,9 +248,6 @@ html[data-motion="off"] {scroll-behavior:auto;}
   .hero-footer {display:block;}
   .hero-stats {margin-top:13px;gap:18px;}
   .hero-stats span {font-size:12px;}
-  .field-top,.field-bottom {padding:13px;}
-  .field-bottom {font-size:10px;}
-  .field-top {font-size:9px;}
   .project-grid,.skills-grid {grid-template-columns:1fr;}
   .project-art {height:190px;}
   .project-info {padding:19px;}

@@ -34,7 +34,7 @@ export default function CursorSmoke({ enabled }: { enabled:boolean }) {
       if (!frame) last=0;
     }
     const move=(e:PointerEvent)=>{
-      if(e.pointerType!=='mouse'||document.hidden || (e.target instanceof Element && e.target.closest('.field-stage'))) return;
+      if(e.pointerType!=='mouse'||document.hidden) return;
       if(Math.hypot(e.clientX-x,e.clientY-y)<7)return;
       x=e.clientX;y=e.clientY;
       particles.push({x,y,age:0,vx:(Math.random()-.5)*.6,vy:-.4-Math.random()*.3});

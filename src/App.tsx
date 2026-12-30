@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowDownRight, ArrowUp, ArrowUpRight, Code2, Download, Github, Layers3, Mail, Menu, Smartphone, WifiOff, X, MapPin, Linkedin, Copy, Check } from 'lucide-react';
-import MotionField from './components/MotionField';
 import CursorSmoke from './components/CursorSmoke';
 import ProjectGallery from './components/ProjectGallery';
 import { email, github, linkedin, resume, projects } from './data';
@@ -61,7 +60,7 @@ export default function App(){
   const [motion,setMotion]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(()=>{
     const toggle=window.matchMedia('(prefers-reduced-motion: reduce)');
-    const change=(e:MediaQueryListEvent)=>{if(e.matches)setMotion(false);};
+    const change=(e:MediaQueryListEvent)=>setMotion(!e.matches);
     toggle.addEventListener('change',change);
     return()=>toggle.removeEventListener('change',change);
   },[]);
@@ -92,7 +91,7 @@ export default function App(){
           <div className="hero-actions"><a className="button primary" href="#work">Explore my work <ArrowDownRight size={19}/></a><a className="button secondary" href={resume} download="AjayJasperJ_Resume.pdf"><Download size={18}/> Résumé</a></div>
           <div className="hero-social"><a href={github} target="_blank" rel="noreferrer" aria-label="GitHub profile"><Github size={20}/></a><a href={linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn profile"><Linkedin size={20}/></a><a href={'mailto:'+email} aria-label="Email Ajay"><Mail size={20}/></a></div>
         </div>
-        <MotionField enabled={motion} onToggle={()=>setMotion(v=>!v)}/>
+        <img className="hero-portrait" src={`${import.meta.env.BASE_URL}ajay-portrait.webp`} alt="Portrait of Ajay Jasper J" width={1100} height={1005} decoding="async" fetchPriority="high" draggable={false}/>
         <div className="hero-footer"><a href="#work" className="scroll-prompt"><ArrowDown size={16}/> Scroll to explore</a><div className="hero-stats"><span><strong>03</strong> Production client apps</span><span><strong>{projects.length}</strong> Selected projects</span></div></div>
       </section>
       <ProjectGallery/>
