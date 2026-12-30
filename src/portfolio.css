@@ -88,9 +88,10 @@ em { color: var(--accent); font-style: normal; }
 .field-cross-top {top:21px;left:22px;}
 .field-cross-bottom {bottom:21px;right:22px;}
 .field-axis {pointer-events:none;position:absolute;inset:38px 42px;display:flex;justify-content:space-between;align-items:center;color:#698061;font:15px var(--mono);}
-.field-center {position:absolute;left:53%;top:53%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;color:#d9f2c8;z-index:2;pointer-events:none;filter:drop-shadow(0 0 22px #aaf68d4f);}
-.field-center>span {font-size:clamp(44px,6vw,82px);font-weight:700;letter-spacing:-.13em;line-height:.9;padding-right:.13em;}
-.field-center small {font:10px var(--mono);letter-spacing:.3em;margin-top:10px;}
+/* Transparent portrait blends into the motion artwork, with its own foreground smoke layer. */
+.field-portrait {position:absolute;inset:auto 0 -1px;width:100%;height:96%;object-fit:contain;object-position:center bottom;pointer-events:none;user-select:none;z-index:2;filter:drop-shadow(0 0 24px #b8fb8f26);mask-image:linear-gradient(to bottom,#000 0%,#000 87%,transparent 100%);}
+.field-stage .field-trail {z-index:3;opacity:.86;}
+.field-cross {z-index:4;}
 .field-bottom {border-top:1px solid #303b2d;letter-spacing:0;font-size:11px;gap:10px;}
 .field-bottom>span {line-height:1.4;}
 .field-bottom>span svg {flex:none;color:var(--accent);}

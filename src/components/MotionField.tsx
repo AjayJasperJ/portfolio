@@ -11,15 +11,18 @@ const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
  */
 export default function MotionField({ enabled, onToggle }: { enabled: boolean; onToggle: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const trailRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const resetRef = useRef<() => void>(() => {});
   const [gesture, setGesture] = useState('Move your cursor or drag with a finger');
   useEffect(() => {
     const canvas = canvasRef.current;
+    const trail = trailRef.current;
     const stage = stageRef.current;
-    if (!canvas || !stage) return;
+    if (!canvas || !trail || !stage) return;
     const context = canvas.getContext('2d', { alpha: true });
-    if (!context) return;
+    const foreground = trail.getContext('2d', { alpha: true });
+    if (!context || !foreground) return;
     let width = 1, height = 1, scale = 1, frame = 0, last = 0, time = 0;
     let visible = true;
     let particles: Particle[] = [];
@@ -50,7 +53,10 @@ export default function MotionField({ enabled, onToggle }: { enabled: boolean; o
       scale = Math.min(window.devicePixelRatio || 1, 1.75);
       canvas.width = Math.round(width * scale);
       canvas.height = Math.round(height * scale);
+      trail.width = canvas.width;
+      trail.height = canvas.height;
       context.setTransform(scale, 0, 0, scale, 0, 0);
+      foreground.setTransform(scale, 0, 0, scale, 0, 0);
       clear();
       draw(0, false);
     };
@@ -65,8 +71,9 @@ export default function MotionField({ enabled, onToggle }: { enabled: boolean; o
     };
     function draw(delta: number, animate: boolean) {
       context.clearRect(0,0,width,height);
-      const cx = width * .53, cy = height * .53;
-      const radius = Math.min(width,height) * .31;
+      foreground.clearRect(0,0,width,height);
+      const cx = width * .50, cy = height * .45;
+      const radius = Math.min(width,height) * .36;
       // Fine luminous filaments and mist: not a video, the paths respond in real time.
       const dx = pointer ? clamp((pointer.x-cx)*.13,-42,42) : 0;
       const dy = pointer ? clamp((pointer.y-cy)*.13,-42,42) : 0;
@@ -96,7 +103,10 @@ export default function MotionField({ enabled, onToggle }: { enabled: boolean; o
         context.globalAlpha = .49;
         context.drawImage(sprites[i%3],cx+dx+Math.cos(a)*r-size/2,cy+dy+Math.sin(a)*r*.84-size/2,size,size);
       }
+      // Keep the ambient orbit behind the portrait, but let live smoke
+      // pass in front so pointer and touch interactions remain visible.
       if (animate) {
+        foreground.globalCompositeOperation = 'screen';
         for (const p of particles) {
           p.age += delta;
           const curl = Math.sin(p.x*.018 + p.y*.012 + time*.006);
@@ -106,13 +116,15 @@ export default function MotionField({ enabled, onToggle }: { enabled: boolean; o
           p.y += p.vy*delta;
           const progress = p.age/p.life;
           const size = p.radius*(.75+progress*1.55);
-          context.globalAlpha = Math.max(0, Math.sin(Math.PI*progress)*.78);
-          context.drawImage(sprites[p.hue],p.x-size/2,p.y-size/2,size,size);
+          foreground.globalAlpha = Math.max(0, Math.sin(Math.PI*progress)*.74);
+          foreground.drawImage(sprites[p.hue],p.x-size/2,p.y-size/2,size,size);
         }
         particles = particles.filter(p=>p.age < p.life);
       }
       context.globalAlpha = 1;
       context.globalCompositeOperation = 'source-over';
+      foreground.globalAlpha = 1;
+      foreground.globalCompositeOperation = 'source-over';
     }
     const loop = (now: number) => {
       const delta = last ? Math.min((now-last)/16.67,2) : 1;
@@ -170,11 +182,13 @@ export default function MotionField({ enabled, onToggle }: { enabled: boolean; o
     };
   }, [enabled]);
   return <div className="motion-field">
-    <div className="field-top"><span><i/> MOTION STUDY</span><span>POINTER &amp; TOUCH</span></div>
-    <div className={'field-stage'+(enabled?' is-interactive':'')} ref={stageRef} aria-hidden="true">
-      <div className="field-grid"/><div className="field-cross field-cross-top">+</div><div className="field-cross field-cross-bottom">+</div>
-      <div className="field-axis"><span>+</span><span>+</span></div><canvas ref={canvasRef}/>
-      <div className="field-center"><span>AJ</span><small>JASPER</small></div>
+    <div className="field-top"><span><i/> INTERACTIVE PORTRAIT</span><span>POINTER &amp; TOUCH</span></div>
+    <div className={'field-stage'+(enabled?' is-interactive':'')} ref={stageRef}>
+      <div className="field-grid" aria-hidden="true"/><div className="field-cross field-cross-top" aria-hidden="true">+</div><div className="field-cross field-cross-bottom" aria-hidden="true">+</div>
+      <div className="field-axis" aria-hidden="true"><span>+</span><span>+</span></div>
+      <canvas className="field-orbit" ref={canvasRef} aria-hidden="true"/>
+      <img className="field-portrait" src={`${import.meta.env.BASE_URL}ajay-portrait.webp`} alt="Portrait of Ajay Jasper J" width={1100} height={1005} decoding="async" fetchPriority="high" draggable={false}/>
+      <canvas className="field-trail" ref={trailRef} aria-hidden="true"/>
     </div>
     <div className="field-bottom"><span><MousePointer2 size={15}/>{enabled ? gesture : 'Motion paused'}</span><div className="field-controls">
       <button type="button" onClick={()=>resetRef.current()} aria-label="Reset motion field" title="Reset motion field"><RotateCcw size={17}/></button>
